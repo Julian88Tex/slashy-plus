@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body {
+    width: 360px;
+    margin: 0;
+    background: #191919;
+    color: #e5e7eb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid #2e2e2e;
+  }
+  header h1 {
+    font-size: 14px;
+    margin: 0;
+    color: #fbbf24;
+  }
+  #clearAll {
+    background: none;
+    border: 1px solid #3f3f3f;
+    color: #9ca3af;
+    border-radius: 6px;
+    font-size: 11px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  #clearAll:hover { color: #f87171; border-color: #f87171; }
+  #list { max-height: 420px; overflow-y: auto; }
+  .item {
+    padding: 10px 14px;
+    border-bottom: 1px solid #242424;
+  }
+  .item .name {
+    color: #fbbf24;
+    font-style: italic;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .item .orig {
+    color: #9ca3af;
+    font-size: 11px;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .item .actions { margin-top: 6px; display: flex; gap: 8px; }
+  .item button {
+    background: #262626;
+    border: 1px solid #3f3f3f;
+    color: #e5e7eb;
+    border-radius: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .item button:hover { background: #303030; }
+  .item button.remove:hover { color: #f87171; border-color: #f87171; }
+  .empty { padding: 24px 14px; color: #9ca3af; text-align: center; }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid #242424;
+  }
+  .toolbar button {
+    background: #262626;
+    border: 1px solid #3f3f3f;
+    color: #e5e7eb;
+    border-radius: 6px;
+    font-size: 11px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .toolbar button:hover { background: #303030; border-color: #fbbf24; color: #fbbf24; }
+  .hint { padding: 10px 14px; color: #6b7280; font-size: 11px; border-top: 1px solid #242424; }
+  input.edit {
+    width: 100%;
+    box-sizing: border-box;
+    background: #141414;
+    color: #f3f4f6;
+    border: 1px solid #fbbf24;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 12px;
+    outline: none;
+    margin-top: 2px;
+  }
+  .section-title { padding: 10px 14px 4px; font-size: 12px; font-weight: 600; color: #cbd5e1; border-top: 1px solid #2e2e2e; }
+  #muted .item .name { color: #cbd5e1; font-style: normal; }
+  .setting { padding: 8px 14px 10px; border-top: 1px solid #242424; }
+  .setting label { display: block; font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
+  .setting input { width: 100%; box-sizing: border-box; background: #141414; color: #f3f4f6; border: 1px solid #3f3f3f; border-radius: 5px; padding: 5px 8px; font-size: 12px; outline: none; }
+  .setting input:focus { border-color: #fbbf24; }
+  .setting-hint { font-size: 10px; color: #6b7280; margin-top: 4px; }
+  .small-empty { padding: 6px 14px 10px; color: #6b7280; font-size: 11px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Slashy+</h1>
+    <button id="clearAll">Clear all</button>
+  </header>
+  <div id="list"></div>
+  <div class="section-title">Muted in Gmail</div>
+  <div id="muted"></div>
+  <div class="setting">
+    <label for="acct">Gmail account for muting</label>
+    <input id="acct" type="text" placeholder="0, or you@gmail.com" spellcheck="false">
+    <div class="setting-hint">Used only when Slashy's link doesn't say which account a thread is in. 0 means the first account you're signed into in Chrome.</div>
+  </div>
+  <div class="toolbar">
+    <button id="exportBtn">Export backup</button>
+    <button id="importBtn">Import backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+  <div class="hint">Hover a thread title in Slashy and click ✎ to rename it or the speaker to mute it in Gmail. Renames are display-only and never change the real email subject. Export a backup any time to keep your renames safe.</div>
+  <script src="popup.js"></script>
+</body>
+</html>
