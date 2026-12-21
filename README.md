@@ -21,16 +21,6 @@ A renamed thread shows an amber "✎ renamed" badge, and the title itself is amb
 - **Restore original** in the same popover removes the rename
 - Click the extension icon in the toolbar to see, edit, or remove all your renames in one place
 
-## Mute (v1.3)
-
-- Hover a thread and click the speaker icon (next to ✎), in the list or in the thread view heading
-- The extension opens that thread in a minimized Gmail window, uses Gmail's own **More > Mute**, confirms it, and closes the window. Nothing shows up in your tab bar. Future replies skip your inbox exactly like a Gmail mute
-- Muted rows are dimmed in Slashy with the speaker icon always visible; click it again to **unmute**
-- The popup lists everything you've muted from Slashy, with **Unmute in Gmail**
-- If anything fails (signed out, wrong account, Gmail redesign), the Gmail window is brought to the front so you can finish by hand
-- Why not an API call: Gmail's public API has no mute endpoint, and the IMAP `\Muted` label only half-applies, so driving Gmail's own Mute is the only way to get real mute behavior
-- Account: taken from Slashy's thread link when it contains an email or account number; otherwise the popup's **Gmail account for muting** setting is used (default `0`, the first signed-in Google account)
-
 ## How it works
 
 - Renames are keyed to Slashy's `data-thread-id` (the Gmail thread ID), so they survive re-sorting, scrolling, view changes, and reloads

@@ -1,4 +1,4 @@
-/* Slashy+: content script (v1.3)
+/* Slashy+: content script (v1.5)
  *
  * Renames thread titles in the Slashy email list and thread view, keyed by
  * Gmail thread ID (data-thread-id on list rows / the /t/<acct>/<id> URL).
@@ -8,15 +8,13 @@
  * ✎ button on hover. The thread view only ever touches the subject <h1> —
  * never the compose area.
  *
- * v1.3: a mute button next to each title mutes the thread with Gmail's own
- * Mute (see background.js / gmail.js). Muted threads are dimmed in Slashy.
+ * v1.5: the Gmail mute button (v1.3) was removed.
  */
 
 (() => {
   'use strict';
 
   const KEY_PREFIX = 'rename:';
-  const MUTE_PREFIX = 'mute:';
   const storage = (chrome.storage && (chrome.storage.sync || chrome.storage.local));
 
   // After the extension is reloaded, copies of this script still running in
@@ -28,16 +26,12 @@
     try { if (chrome.runtime && chrome.runtime.id) return true; } catch (e) { /* invalidated */ }
     dead = true;
     try { observer.disconnect(); } catch (e) { /* not started yet */ }
-    document.querySelectorAll('.str-edit-btn, .str-mute-btn, .str-pal-item, .str-editor').forEach((el) => el.remove());
+    document.querySelectorAll('.str-edit-btn, .str-editor').forEach((el) => el.remove());
     return false;
   }
 
   /** threadId -> { name, original, ts } */
   let renames = {};
-  /** threadId -> { ts, subject, account } for threads muted via this extension */
-  let mutes = {};
-  /** threadIds with a mute/unmute in flight */
-  const busy = new Set();
   let applying = false; // guard against reacting to our own DOM writes
 
   // ---------------------------------------------------------------- storage
@@ -46,12 +40,9 @@
     return new Promise((resolve) => {
       storage.get(null, (items) => {
         renames = {};
-        mutes = {};
         for (const [k, v] of Object.entries(items || {})) {
           if (k.startsWith(KEY_PREFIX) && v && v.name) {
             renames[k.slice(KEY_PREFIX.length)] = v;
-          } else if (k.startsWith(MUTE_PREFIX) && v) {
-            mutes[k.slice(MUTE_PREFIX.length)] = v;
           }
         }
         resolve();
@@ -73,13 +64,6 @@
   chrome.storage.onChanged.addListener((changes) => {
     let touched = false;
     for (const [k, ch] of Object.entries(changes)) {
-      if (k.startsWith(MUTE_PREFIX)) {
-        const mid = k.slice(MUTE_PREFIX.length);
-        if (ch.newValue) mutes[mid] = ch.newValue;
-        else delete mutes[mid];
-        touched = true;
-        continue;
-      }
       if (!k.startsWith(KEY_PREFIX)) continue;
       const id = k.slice(KEY_PREFIX.length);
       if (ch.newValue && ch.newValue.name) renames[id] = ch.newValue;
@@ -148,7 +132,6 @@
         if (a && a.dataset.strTitled === '1') { a.removeAttribute('title'); delete a.dataset.strTitled; }
       }
       ensureButton(span, threadId, false);
-      ensureMuteButton(row, span, threadId);
       return;
     }
 
@@ -178,7 +161,6 @@
     }
 
     ensureButton(span, threadId, true);
-    ensureMuteButton(row, span, threadId);
   }
 
   // Thread view: rename only the subject <h1>.
@@ -196,7 +178,7 @@
       delete h.dataset.strThreadId;
       delete h.dataset.strRenamed;
       delete h.dataset.strOriginal;
-      h.querySelectorAll('.str-edit-btn, .str-mute-btn').forEach((b) => b.remove());
+      h.querySelectorAll('.str-edit-btn').forEach((b) => b.remove());
     }
     if (!threadId) return;
     h.dataset.strThreadId = threadId;
@@ -220,7 +202,6 @@
         delete h.dataset.strOriginal;
       }
       ensureHeaderButton(h, threadId, false);
-      ensureHeaderMute(h, threadId);
       return;
     }
 
@@ -240,7 +221,6 @@
     h.classList.add('str-renamed');
     h.title = 'Renamed by you — actual subject: ' + (rec.original || 'unknown');
     ensureHeaderButton(h, threadId, true);
-    ensureHeaderMute(h, threadId);
   }
 
   function applyAll() {
@@ -249,8 +229,6 @@
     try {
       document.querySelectorAll('[data-thread-id]').forEach(applyRow);
       applyDetailView();
-      ensureToolbarMute();
-      ensurePalette();
     } finally {
       setTimeout(() => { applying = false; }, 0);
     }
@@ -294,286 +272,6 @@
     }
     btn.classList.toggle('str-on', !!renamed);
   }
-
-  // ------------------------------------------------------------ mute (Gmail)
-
-  function accountFromPath(path) {
-    const m = (path || '').match(/\/t\/([^/]+)\/[0-9a-f]+/i);
-    return m ? decodeURIComponent(m[1]) : '';
-  }
-
-  function muteTitle(threadId) {
-    if (busy.has(threadId)) return 'Working in Gmail…';
-    return mutes[threadId]
-      ? 'Muted in Gmail. Click to unmute'
-      : 'Mute this thread in Gmail (future replies skip your inbox)';
-  }
-
-  // Outline speaker with an x, drawn like Slashy's own gray toolbar icons.
-  const MUTE_ICON =
-    '<svg class="str-mute-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/>' +
-    '<path d="M22 9l-6 6M16 9l6 6"/></svg>';
-
-  function paintMute(btn, threadId) {
-    const on = !!mutes[threadId];
-    const working = busy.has(threadId);
-    btn.classList.toggle('str-on', on);
-    btn.classList.toggle('str-busy', working);
-    const look = working ? 'busy' : 'icon';
-    if (btn.dataset.strLook !== look) {
-      btn.dataset.strLook = look;
-      if (working) btn.textContent = '…';
-      else btn.innerHTML = MUTE_ICON;
-    }
-    const t = muteTitle(threadId);
-    if (btn.title !== t) btn.title = t;
-  }
-
-  function makeMuteButton(threadId, getAccount, getSubject) {
-    const btn = document.createElement('button');
-    btn.className = 'str-mute-btn';
-    btn.type = 'button';
-    btn.dataset.strThreadId = threadId;
-    btn.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); });
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleMute(threadId, getAccount(), getSubject());
-    });
-    paintMute(btn, threadId);
-    return btn;
-  }
-
-  function repaintMuteButtons(threadId) {
-    document.querySelectorAll('.str-mute-btn').forEach((b) => {
-      if (b.dataset.strThreadId === threadId) paintMute(b, threadId);
-    });
-  }
-
-  function toast(text, isError) {
-    const el = document.createElement('div');
-    el.className = 'str-toast' + (isError ? ' str-toast-err' : '');
-    el.textContent = text;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), isError ? 7000 : 3500);
-  }
-
-  function toggleMute(threadId, account, subject) {
-    if (busy.has(threadId)) return;
-    if (!alive()) { toast('Slashy+ was updated. Reload this tab to use it.', true); return; }
-    const action = mutes[threadId] ? 'unmute' : 'mute';
-    busy.add(threadId);
-    repaintMuteButtons(threadId);
-    chrome.runtime.sendMessage({ type: 'STR_GMAIL_MUTE', threadId, account, action }, (res) => {
-      busy.delete(threadId);
-      const err = chrome.runtime.lastError;
-      if (err || !res || !res.ok) {
-        toast('Could not ' + action + ' in Gmail: ' + ((res && res.error) || (err && err.message) || 'unknown error') +
-          '. The Gmail tab was left open for you.', true);
-      } else if (action === 'mute') {
-        const rec = { ts: Date.now(), subject: subject || '', account: res.account || account || '' };
-        mutes[threadId] = rec;
-        storage.set({ [MUTE_PREFIX + threadId]: rec });
-        toast(res.already ? 'Already muted in Gmail' : 'Muted in Gmail');
-      } else {
-        delete mutes[threadId];
-        storage.remove(MUTE_PREFIX + threadId);
-        toast('Unmuted in Gmail');
-      }
-      repaintMuteButtons(threadId);
-      applyAll();
-    });
-  }
-
-  // List rows: mute button right after the ✎ button; dim the row when muted.
-  function ensureMuteButton(row, span, threadId) {
-    const parent = span && span.parentElement;
-    if (!parent) return;
-    let btn = parent.querySelector('.str-mute-btn');
-    if (!btn) {
-      const link = () => row.querySelector('a[href*="/t/"]');
-      btn = makeMuteButton(
-        threadId,
-        () => { const a = link(); return accountFromPath(a ? a.getAttribute('href') : ''); },
-        () => span.dataset.strOriginal || span.textContent
-      );
-      const edit = parent.querySelector('.str-edit-btn');
-      parent.insertBefore(btn, edit ? edit.nextSibling : span.nextSibling);
-    } else {
-      paintMute(btn, threadId);
-    }
-    row.classList.toggle('str-muted-row', !!mutes[threadId]);
-  }
-
-  // Thread view: mute button inside the <h1>, after the ✎ button.
-  function ensureHeaderMute(h, threadId) {
-    let btn = h.querySelector('.str-mute-btn');
-    if (!btn) {
-      btn = makeMuteButton(
-        threadId,
-        () => accountFromPath(location.pathname),
-        () => h.dataset.strOriginal || [...h.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('')
-      );
-      h.appendChild(btn);
-    } else {
-      paintMute(btn, threadId);
-    }
-  }
-
-  // --------------------------------------------- toolbar + ⌘K palette (mute)
-
-  function currentThread() {
-    const m = location.pathname.match(/\/t\/([^/]+)\/([0-9a-f]+)/i);
-    return m ? { account: decodeURIComponent(m[1]), threadId: m[2] } : null;
-  }
-
-  function currentSubject() {
-    const h = findThreadHeader();
-    if (!h) return '';
-    return (h.dataset.strOriginal ||
-      [...h.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent).join('')).trim();
-  }
-
-  // Slashy's top bar has unlabeled icon buttons (trash, star, ...). Put mute button
-  // just left of the leftmost one on the right-hand side.
-  function findToolbarAnchor() {
-    const w = window.innerWidth;
-    const btns = [...document.querySelectorAll('button')].filter((b) => {
-      if (b.closest('.str-toolbar-mute, .command-palette, .str-editor, h1')) return false;
-      const r = b.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.top >= 0 && r.top < 120 && r.left > w * 0.5;
-    });
-    if (!btns.length) return null;
-    btns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-    let el = btns[0];
-    while (el.parentElement && el.parentElement.children.length === 1) el = el.parentElement;
-    return el;
-  }
-
-  function ensureToolbarMute() {
-    const t = currentThread();
-    let btn = document.querySelector('.str-toolbar-mute');
-    if (btn && (!t || btn.dataset.strThreadId !== t.threadId || !btn.isConnected)) { btn.remove(); btn = null; }
-    if (!t) return;
-    if (!btn) {
-      const anchor = findToolbarAnchor();
-      if (!anchor || !anchor.parentElement) return;
-      btn = makeMuteButton(t.threadId, () => (currentThread() || {}).account || '', currentSubject);
-      btn.classList.add('str-toolbar-mute');
-      anchor.parentElement.insertBefore(btn, anchor);
-    } else {
-      paintMute(btn, t.threadId);
-    }
-  }
-
-  const PAL_WORDS = ['mute', 'unmute', 'silence', 'gmail mute'];
-  let palSelected = false;
-  let palLastQuery = null;
-
-  function palMatch(q) {
-    q = (q || '').trim().toLowerCase();
-    if (!q) return 'empty';
-    return PAL_WORDS.some((w) => w.startsWith(q) || q.startsWith(w)) ? 'match' : null;
-  }
-
-  function setPalSel(pal, on) {
-    palSelected = !!on;
-    const item = pal && pal.querySelector('.str-pal-item');
-    if (item) item.classList.toggle('selected', palSelected);
-    if (pal) pal.classList.toggle('str-own-sel', palSelected);
-  }
-
-  function runPalette() {
-    const t = currentThread();
-    const pal = document.querySelector('.command-palette');
-    const input = pal && pal.querySelector('.command-palette-input');
-    setPalSel(pal, false);
-    // Close Slashy's palette the way a user would
-    (input || document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
-    if (t) toggleMute(t.threadId, t.account, currentSubject());
-  }
-
-  function ensurePalette() {
-    const pal = document.querySelector('.command-palette');
-    let item = document.querySelector('.str-pal-item');
-    const t = currentThread();
-    const list = pal && pal.querySelector('.command-palette-list');
-    if (!pal || !list || !t) {
-      if (item) item.remove();
-      palSelected = false;
-      palLastQuery = null;
-      return;
-    }
-    const input = pal.querySelector('.command-palette-input');
-    const q = input ? input.value : '';
-    const m = palMatch(q);
-    if (!m) {
-      if (item) item.remove();
-      setPalSel(pal, false);
-      palLastQuery = q;
-      return;
-    }
-    if (!item) {
-      item = document.createElement('div');
-      item.setAttribute('role', 'button');
-      item.tabIndex = 0;
-      item.className = 'command-palette-item keyboard-mode str-pal-item';
-      item.innerHTML =
-        '<span class="command-palette-icon str-pal-icon">' + MUTE_ICON + '</span>' +
-        '<span class="command-palette-label"></span>' +
-        '<span class="str-pal-tag">Slashy+</span>';
-      item.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); });
-      item.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); runPalette(); });
-      item.addEventListener('mouseenter', () => setPalSel(document.querySelector('.command-palette'), true));
-    }
-    if (list.firstChild !== item) list.insertBefore(item, list.firstChild);
-    const label = (mutes[t.threadId] ? 'Unmute' : 'Mute') + ' conversation in Gmail';
-    const lab = item.querySelector('.command-palette-label');
-    if (lab.textContent !== label) lab.textContent = label;
-    // Pre-select our action once the query clearly asks for it ("mu", "mute", "unm"...)
-    if (palLastQuery !== q) {
-      palLastQuery = q;
-      setPalSel(pal, m === 'match' && q.trim().length >= 2);
-    } else {
-      item.classList.toggle('selected', palSelected);
-    }
-  }
-
-  // Keyboard: Enter runs our item when it's selected; arrows move between
-  // our item and Slashy's list without fighting Slashy's own handling.
-  document.addEventListener('keydown', (e) => {
-    const item = document.querySelector('.str-pal-item');
-    if (!item) return;
-    const pal = item.closest('.command-palette');
-    const firstNative = pal && pal.querySelector('.command-palette-item:not(.str-pal-item)');
-    if (e.key === 'Enter' && palSelected) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      runPalette();
-    } else if (e.key === 'ArrowDown' && palSelected) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      setPalSel(pal, false); // Slashy's first item is still its selection
-    } else if (e.key === 'ArrowUp' && !palSelected && firstNative && firstNative.classList.contains('selected')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      setPalSel(pal, true);
-    }
-  }, true);
-
-  // Hovering one of Slashy's items hands the selection back to Slashy
-  document.addEventListener('mouseover', (e) => {
-    if (!palSelected) return;
-    const it = e.target && e.target.closest && e.target.closest('.command-palette-item');
-    if (it && !it.classList.contains('str-pal-item')) setPalSel(it.closest('.command-palette'), false);
-  }, true);
-
-  // React updates the list as you type; refresh our item right away too
-  document.addEventListener('input', (e) => {
-    if (e.target && e.target.classList && e.target.classList.contains('command-palette-input')) scheduleApply();
-  }, true);
 
   // ------------------------------------------------------------ inline editor
 

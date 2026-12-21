@@ -1,6 +1,4 @@
 const KEY_PREFIX = 'rename:';
-const MUTE_PREFIX = 'mute:';
-const SETTING_ACCOUNT = 'setting:gmailAccount';
 const storage = chrome.storage.sync || chrome.storage.local;
 
 function load() {
@@ -111,62 +109,4 @@ document.getElementById('clearAll').addEventListener('click', () => {
   });
 });
 
-function loadMuted() {
-  storage.get(null, (items) => {
-    const box = document.getElementById('muted');
-    box.innerHTML = '';
-    const entries = Object.entries(items || {})
-      .filter(([k, v]) => k.startsWith(MUTE_PREFIX) && v)
-      .sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
-    if (!entries.length) {
-      box.innerHTML = '<div class="small-empty">Nothing muted from Slashy yet.</div>';
-      return;
-    }
-    for (const [key, rec] of entries) {
-      const threadId = key.slice(MUTE_PREFIX.length);
-      const div = document.createElement('div');
-      div.className = 'item';
-      const name = document.createElement('div');
-      name.className = 'name';
-      name.textContent = rec.subject || threadId;
-      const meta = document.createElement('div');
-      meta.className = 'orig';
-      meta.textContent = 'Muted ' + new Date(rec.ts || Date.now()).toLocaleDateString() +
-        (rec.account ? ' · account ' + rec.account : '');
-      const actions = document.createElement('div');
-      actions.className = 'actions';
-      const unmute = document.createElement('button');
-      unmute.textContent = 'Unmute in Gmail';
-      unmute.addEventListener('click', () => {
-        unmute.disabled = true;
-        unmute.textContent = 'Unmuting…';
-        chrome.runtime.sendMessage(
-          { type: 'STR_GMAIL_MUTE', threadId, account: rec.account || '', action: 'unmute' },
-          (res) => {
-            if (res && res.ok) storage.remove(key, loadMuted);
-            else { unmute.disabled = false; unmute.textContent = 'Failed, retry'; unmute.title = (res && res.error) || ''; }
-          }
-        );
-      });
-      const forget = document.createElement('button');
-      forget.className = 'remove';
-      forget.textContent = 'Hide from list';
-      forget.title = 'Removes it here only; stays muted in Gmail';
-      forget.addEventListener('click', () => storage.remove(key, loadMuted));
-      actions.append(unmute, forget);
-      div.append(name, meta, actions);
-      box.appendChild(div);
-    }
-  });
-}
-
-const acctInput = document.getElementById('acct');
-storage.get(SETTING_ACCOUNT, (items) => { acctInput.value = (items && items[SETTING_ACCOUNT]) || ''; });
-acctInput.addEventListener('change', () => {
-  const v = acctInput.value.trim();
-  if (v) storage.set({ [SETTING_ACCOUNT]: v });
-  else storage.remove(SETTING_ACCOUNT);
-});
-
 load();
-loadMuted();

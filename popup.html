@@ -97,7 +97,6 @@
     margin-top: 2px;
   }
   .section-title { padding: 10px 14px 4px; font-size: 12px; font-weight: 600; color: #cbd5e1; border-top: 1px solid #2e2e2e; }
-  #muted .item .name { color: #cbd5e1; font-style: normal; }
   .setting { padding: 8px 14px 10px; border-top: 1px solid #242424; }
   .setting label { display: block; font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
   .setting input { width: 100%; box-sizing: border-box; background: #141414; color: #f3f4f6; border: 1px solid #3f3f3f; border-radius: 5px; padding: 5px 8px; font-size: 12px; outline: none; }
@@ -112,19 +111,12 @@
     <button id="clearAll">Clear all</button>
   </header>
   <div id="list"></div>
-  <div class="section-title">Muted in Gmail</div>
-  <div id="muted"></div>
-  <div class="setting">
-    <label for="acct">Gmail account for muting</label>
-    <input id="acct" type="text" placeholder="0, or you@gmail.com" spellcheck="false">
-    <div class="setting-hint">Used only when Slashy's link doesn't say which account a thread is in. 0 means the first account you're signed into in Chrome.</div>
-  </div>
   <div class="toolbar">
     <button id="exportBtn">Export backup</button>
     <button id="importBtn">Import backup</button>
     <input type="file" id="importFile" accept=".json" style="display:none">
   </div>
-  <div class="hint">Hover a thread title in Slashy and click ✎ to rename it or the speaker to mute it in Gmail. Renames are display-only and never change the real email subject. Export a backup any time to keep your renames safe.</div>
+  <div class="hint">Hover a thread title in Slashy and click ✎ to rename it. Renames are display-only and never change the real email subject. Export a backup any time to keep your renames safe.</div>
   <script src="popup.js"></script>
 </body>
 </html>
