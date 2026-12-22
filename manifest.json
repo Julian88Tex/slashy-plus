@@ -1,23 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Slashy+",
-  "version": "1.3.1",
-  "description": "Extra powers for Slashy: rename thread titles with clearly marked labels, and mute threads using Gmail's own Mute.",
+  "version": "1.5.0",
+  "description": "Extra powers for Slashy: clearly marked thread labels and a cleaner list.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://www.slashy.com/*",
     "https://slashy.com/*",
-    "https://app.slashy.com/*",
-    "https://mail.google.com/*"
+    "https://*.slashy.com/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "https://www.slashy.com/*",
         "https://slashy.com/*",
-        "https://app.slashy.com/*"
+        "https://*.slashy.com/*"
       ],
       "js": [
         "content.js"
@@ -29,11 +26,13 @@
     },
     {
       "matches": [
-        "https://mail.google.com/*"
+        "https://slashy.com/*",
+        "https://*.slashy.com/*"
       ],
       "js": [
-        "gmail.js"
+        "people.js"
       ],
+      "world": "MAIN",
       "run_at": "document_idle"
     }
   ],
@@ -42,17 +41,15 @@
     "default_title": "Slashy+",
     "default_icon": {
       "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
     }
   },
   "icons": {
     "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkn+f87/gDF8KdaASNEPTGs63gYKh2YJX5g/ZRcs7yqgC1fgFigprz3G101BtoWihyojT/WFCMP42u8XEP1xeCsUtpTQ5qJg5V2EIzlz9Rv5UTpOq0O9XMQIuKhSmgfaXbOHPGPKgEZGKTXLWxK3MBmXEZgK2Np2X3byHTOAJ4r+9Vo6qdNbOf+mk4qu46tGAdVjFW7F5Q8e31mwiryUAylbeU8YDvssOr/xeyXLVUGJlqvPsIknA9H2StznJo+GZpCAbycwJlGvjEY+zp099gAmtmwp08v0AAUX+ZQ8zlZC+Coy27UzMZ7vIic2yOYEkGaAKoqDWzlBbnkoCK2bG0QIDAQAB",
-  "background": {
-    "service_worker": "background.js"
-  }
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkn+f87/gDF8KdaASNEPTGs63gYKh2YJX5g/ZRcs7yqgC1fgFigprz3G101BtoWihyojT/WFCMP42u8XEP1xeCsUtpTQ5qJg5V2EIzlz9Rv5UTpOq0O9XMQIuKhSmgfaXbOHPGPKgEZGKTXLWxK3MBmXEZgK2Np2X3byHTOAJ4r+9Vo6qdNbOf+mk4qu46tGAdVjFW7F5Q8e31mwiryUAylbeU8YDvssOr/xeyXLVUGJlqvPsIknA9H2StznJo+GZpCAbycwJlGvjEY+zp099gAmtmwp08v0AAUX+ZQ8zlZC+Coy27UzMZ7vIic2yOYEkGaAKoqDWzlBbnkoCK2bG0QIDAQAB"
 }

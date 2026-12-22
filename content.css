@@ -1,16 +1,6 @@
-/* Slashy+ styles */
+/* Slashy+: styles injected into Slashy */
 
-/* Renamed titles: unmistakably "yours", not the real subject */
-span.str-renamed,
-h1.str-renamed,
-.str-renamed {
-  color: #fbbf24 !important;            /* amber */
-  font-style: italic !important;
-  text-decoration: underline dotted rgba(251, 191, 36, 0.55) !important;
-  text-underline-offset: 3px;
-}
-
-/* Pencil button: always visible on renamed titles, hover-reveal elsewhere */
+/* ---- Rename ---- */
 .str-edit-btn {
   flex-shrink: 0;
   display: inline-block;
@@ -25,9 +15,11 @@ h1.str-renamed,
   font-size: 12px;
   line-height: 18px;
   font-style: normal;
+  font-weight: normal;
   text-decoration: none;
   cursor: pointer;
   opacity: 0;
+  pointer-events: auto;
   transition: opacity 0.12s ease, background 0.12s ease;
   padding: 0;
 }
@@ -35,228 +27,145 @@ h1.str-renamed,
 h1:hover .str-edit-btn {
   opacity: 1;
 }
-.str-edit-btn.str-on {
-  opacity: 1;
-  color: #fbbf24;
-  border-color: rgba(251, 191, 36, 0.45);
-  background: rgba(251, 191, 36, 0.1);
-}
 .str-edit-btn:hover {
-  background: rgba(251, 191, 36, 0.18);
-  border-color: rgba(251, 191, 36, 0.55);
-  color: #fbbf24;
+  background: rgba(148, 163, 184, 0.18);
+  border-color: rgba(148, 163, 184, 0.5);
 }
-
-/* Slightly larger pencil inside the thread-view heading */
 h1 .str-edit-btn {
   width: 24px;
   height: 24px;
   font-size: 14px;
   line-height: 22px;
-  margin-left: 10px;
 }
 
-/* Inline editor popover */
-.str-editor {
-  position: fixed;
-  z-index: 2147483647;
-  width: 340px;
-  background: #1f1f1f;
-  border: 1px solid #3a3a3a;
-  border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  padding: 12px;
-  font-family: inherit;
-  color: #e5e7eb;
+/* Renamed titles are always marked, so a label is never mistaken for the
+   real subject. Hover shows the real subject. */
+span.str-renamed,
+h1.str-renamed,
+.str-renamed {
+  color: #fbbf24 !important;            /* amber, like the MacBook Pro version */
+  font-weight: 600 !important;
+  text-decoration: underline dotted rgba(251, 191, 36, 0.55) !important;
+  text-underline-offset: 3px;
 }
-.str-editor-label {
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  color: #fbbf24;
+
+.str-editing {
+  display: none !important;
 }
-.str-editor-orig {
-  font-size: 11px;
-  color: #9ca3af;
-  margin-bottom: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.str-editor-input {
-  width: 100%;
+.str-edit-input {
+  flex: 1 1 auto;
+  min-width: 160px;
+  max-width: 100%;
   box-sizing: border-box;
   background: #141414;
   color: #f3f4f6;
-  border: 1px solid #3f3f3f;
-  border-radius: 6px;
-  padding: 7px 9px;
+  border: 1px solid #fbbf24;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font: inherit;
   font-size: 13px;
   outline: none;
-}
-.str-editor-input:focus {
-  border-color: #fbbf24;
-}
-.str-editor-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-.str-btn {
-  border-radius: 6px;
-  border: 1px solid #3f3f3f;
-  background: #262626;
-  color: #e5e7eb;
-  font-size: 12px;
-  padding: 5px 10px;
-  cursor: pointer;
-}
-.str-btn:hover {
-  background: #303030;
-}
-.str-btn-save {
-  background: #fbbf24;
-  border-color: #fbbf24;
-  color: #1a1a1a;
-  font-weight: 600;
-}
-.str-btn-save:hover {
-  background: #f59e0b;
+  pointer-events: auto;
+  user-select: text;
 }
 
-/* ---- v1.3: Gmail mute ---- */
-.str-mute-btn {
-  flex-shrink: 0;
-  display: inline-block;
-  vertical-align: baseline;
-  margin-left: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted, #9ca3af);
-  font-size: 11px;
-  line-height: 18px;
+/* ---- Clean look (toggle in the popup; html.str-clean when on) ---- */
+/* Hide the long message preview, so a row is just who, subject and date. */
+html.str-clean [data-thread-id] .items-baseline.gap-2.flex-1 > span[class*="text-[13px]"][class*="text-[var(--text-muted)]"] {
+  display: none !important;
+}
+/* Hide the follow-up reminder badge (hourglass, days, bars). Slashy's
+   auto remind setting keeps working; only the badge is hidden. */
+html.str-clean [data-thread-id] .flex.items-center.gap-2.overflow-hidden.flex-shrink-0 > span.inline-flex.items-center.flex-shrink-0.gap-0\.5 {
+  display: none !important;
+}
+/* On the Starred tab every row is starred, so hide the row stars there.
+   The star in the hover actions stays, so you can still unstar. */
+html.str-clean.str-starred-tab [data-thread-id] .min-w-\[132px\] > .flex.items-center.flex-shrink-0:first-child {
+  display: none !important;
+}
+/* With clean look off, renamed titles get the original italic + pencil mark. */
+html:not(.str-clean) .str-renamed { font-style: italic; }
+html:not(.str-clean) .str-renamed::before {
+  content: "\270E  ";
   font-style: normal;
-  text-decoration: none;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.12s ease, background 0.12s ease;
-  padding: 0;
-}
-[data-thread-id]:hover .str-mute-btn,
-h1:hover .str-mute-btn,
-.str-mute-btn.str-on,
-.str-mute-btn.str-busy {
-  opacity: 1;
-}
-.str-mute-btn:hover {
-  background: rgba(148, 163, 184, 0.18);
-  border-color: rgba(148, 163, 184, 0.5);
-}
-.str-mute-btn.str-on {
-  border-color: rgba(148, 163, 184, 0.5);
-  background: rgba(148, 163, 184, 0.12);
-}
-.str-mute-btn.str-busy {
-  cursor: progress;
-  animation: str-pulse 1s ease-in-out infinite;
-}
-@keyframes str-pulse { 50% { opacity: 0.4; } }
-h1 .str-mute-btn {
-  width: 24px;
-  height: 24px;
-  font-size: 13px;
-  line-height: 22px;
-  margin-left: 6px;
-}
-/* Muted threads fade back in the list */
-[data-thread-id].str-muted-row {
-  opacity: 0.5;
-}
-[data-thread-id].str-muted-row:hover {
-  opacity: 0.85;
-}
-.str-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%);
-  z-index: 2147483647;
-  max-width: 520px;
-  background: #1f1f1f;
-  color: #e5e7eb;
-  border: 1px solid #3a3a3a;
-  border-radius: 8px;
-  padding: 9px 14px;
-  font-size: 13px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-}
-.str-toast-err {
-  border-color: #f87171;
-  color: #fecaca;
+  color: #fbbf24;
 }
 
-/* The mute icon is an outline SVG; center it in every button size */
-.str-mute-btn {
-  display: inline-flex;
+/* ---- One button style for every Slashy+ control ----
+   Same box, icon size, stroke, color, spacing and hover, matching Slashy's
+   own quiet toolbar icons. */
+.str-edit-btn {
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
+  align-self: center;
+  vertical-align: middle !important;
+  box-sizing: border-box;
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 0 0 4px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--text-muted, #9ca3af) !important;
+  line-height: 1 !important;
+  font-size: 0 !important;
 }
-.str-mute-btn .str-mute-icon {
-  width: 14px;
-  height: 14px;
+.str-edit-btn:first-of-type { margin-left: 8px !important; }
+.str-edit-btn .str-icon,
+.str-edit-btn svg {
+  width: 14px !important;
+  height: 14px !important;
   display: block;
 }
-h1 .str-mute-btn .str-mute-icon {
-  width: 16px;
-  height: 16px;
+.str-edit-btn:hover {
+  background: rgba(148, 163, 184, 0.16) !important;
+  color: var(--text-primary, #e5e7eb) !important;
+}
+h1 .str-edit-btn {
+  width: 28px !important;
+  height: 28px !important;
+}
+h1 .str-edit-btn svg {
+  width: 16px !important;
+  height: 16px !important;
 }
 
-/* Toolbar mute: always visible, sized and colored like Slashy's own icons */
-.str-mute-btn.str-toolbar-mute {
-  opacity: 1;
-  width: 27px;
-  height: 27px;
-  border: none;
-  border-radius: 6px;
-  color: var(--foreground-secondary, #a8a8a8);
-  margin: 0 4px 0 0;
-  align-self: center;
-}
-.str-mute-btn.str-toolbar-mute .str-mute-icon {
-  width: 19px;
-  height: 19px;
-}
-.str-mute-btn.str-toolbar-mute:hover {
-  border: none;
-  background: rgba(148, 163, 184, 0.14);
-}
-.str-mute-btn.str-toolbar-mute.str-on {
-  border: none;
-  color: var(--foreground, #e5e5e5);
-  background: rgba(148, 163, 184, 0.14);
-}
 
-/* ⌘K palette item */
-.str-pal-item .str-pal-icon {
-  display: inline-flex;
-  color: var(--foreground-secondary, #a8a8a8);
+/* People per company in the sender column (clean look only). */
+.str-people { display: none; }
+html.str-clean .str-people { display: inline-flex; align-items: baseline; gap: 12px; min-width: 0; overflow: hidden; }
+html.str-clean [data-str-people="1"] .items-baseline.gap-1\.5 > span:first-child:not(.str-people) { display: none !important; }
+.str-co { white-space: nowrap; }
+/* A person icon marks "how many people", a message icon marks "how many messages". */
+.str-n, html.str-clean [data-thread-id] .items-baseline.gap-1\.5 > span[class*="text-[var(--text-muted)]"]:not(.str-people) {
+  display: inline-flex; align-items: center; gap: 3px;
+  color: var(--text-muted, #9ca3af); font-weight: 400;
 }
-.str-pal-item .str-pal-icon .str-mute-icon {
-  width: 16px;
-  height: 16px;
+.str-n::before, html.str-clean [data-thread-id] .items-baseline.gap-1\.5 > span[class*="text-[var(--text-muted)]"]:not(.str-people)::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; flex-shrink: 0;
+  background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.str-pal-item .str-pal-tag {
-  margin-left: auto;
-  font-size: 10px;
-  color: var(--text-muted, #9ca3af);
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 4px;
-  padding: 1px 5px;
+html.str-clean [data-thread-id] .items-baseline.gap-1\.5 > span[class*="text-[var(--text-muted)]"]:not(.str-people)::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
 }
-/* While our item is selected, drop Slashy's own highlight so only one shows */
-.command-palette.str-own-sel .command-palette-item.selected:not(.str-pal-item) {
-  background: transparent !important;
-}
+html.str-clean [data-str-people="1"] .items-baseline.gap-1\.5 > span[class*="text-[var(--text-muted)]"]:not(.str-people) { margin-left: 10px; }
+.str-more { flex-shrink: 0; font-size: 11px; line-height: 1; padding: 2px 6px; border-radius: 999px; background: rgba(148,163,184,.18); color: var(--text-muted, #9ca3af); font-weight: 500; align-self: center; }
+html.str-clean .str-people { gap: 14px; }
+/* Roomier row layout (clean look only): people | messages | subject | buttons. */
+html.str-clean [data-thread-id] a > div.flex-shrink-0.overflow-hidden.pr-3 { width: clamp(150px, 30%, 280px) !important; padding-right: 28px !important; }
+html.str-clean [data-thread-id] .items-baseline.gap-1\.5 { display: flex !important; align-items: center !important; gap: 8px !important; }
+html.str-clean [data-thread-id] .items-baseline.gap-1\.5 > span:not(.str-people):not([class*="text-[var(--text-muted)]"]) { min-width: 0; }
+html.str-clean [data-thread-id] .items-baseline.gap-1\.5 > span[class*="text-[var(--text-muted)]"]:not(.str-people) { margin-left: auto !important; padding-left: 12px; font-size: 13px; }
+html.str-clean .str-people { align-items: center !important; min-width: 0; }
+html.str-clean .str-co { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+html.str-clean .str-n { font-size: 13px; }
+html.str-clean [data-thread-id] .str-edit-btn { margin-left: 18px !important; }
+html.str-clean .str-cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+html.str-clean .str-n, html.str-clean .str-more { flex-shrink: 0; }
+html.str-clean .str-people [hidden] { display: none !important; }
+html.str-clean .str-people.str-measure, html.str-clean .str-people.str-measure > * { flex-shrink: 0 !important; overflow: visible !important; }
+html.str-clean .str-people > .str-co:not(:first-child) { flex-shrink: 0; }
+html.str-clean .str-more { margin-left: -6px; }
