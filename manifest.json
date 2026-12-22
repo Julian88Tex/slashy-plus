@@ -2,21 +2,19 @@
   "manifest_version": 3,
   "name": "Slashy+",
   "version": "1.5.0",
-  "description": "Extra powers for Slashy: rename thread titles with clearly marked labels.",
+  "description": "Extra powers for Slashy: clearly marked thread labels and a cleaner list.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://www.slashy.com/*",
     "https://slashy.com/*",
-    "https://app.slashy.com/*"
+    "https://*.slashy.com/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "https://www.slashy.com/*",
         "https://slashy.com/*",
-        "https://app.slashy.com/*"
+        "https://*.slashy.com/*"
       ],
       "js": [
         "content.js"
@@ -25,6 +23,17 @@
         "content.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://slashy.com/*",
+        "https://*.slashy.com/*"
+      ],
+      "js": [
+        "people.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
     }
   ],
   "action": {
@@ -32,12 +41,13 @@
     "default_title": "Slashy+",
     "default_icon": {
       "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
     }
   },
   "icons": {
     "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },

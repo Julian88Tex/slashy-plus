@@ -1,33 +1,22 @@
 # Slashy+
 
-A Chrome extension that adds extra features to Slashy. It lets you rename email thread titles in [Slashy](https://www.slashy.com) with your own display names. Renamed titles are visually marked so it is always obvious the text is your label, not the real subject line of the thread.
+A Chrome extension that adds extra features to Slashy (slashy.com):
 
-## What it looks like
+- **Rename threads.** Hover a thread title and click ✎ to give it your own label. Renamed titles are shown in italics with a ✎ marker, and hovering shows the real subject, so a label is never mistaken for the real one. Leave the box empty to go back to the real subject.
+- **Cleaner hovers.** Hovering the sender shows one card with everyone's email, grouped by company (with clean look on). Slashy's email text preview is hidden; switch it back on with "Hide email preview on hover" in the popup.
+- **Popup.** Click the toolbar icon to see renamed threads, reset a label, switch clean look and the hover preview, and export or import your labels.
 
-A renamed thread shows an amber "✎ renamed" badge, and the title itself is amber, italic, and dotted-underlined. Hovering the row shows a tooltip with the actual subject. Everything else in Slashy is untouched.
+## Install from this folder (developer mode)
 
-## Install
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick this folder (the one with `manifest.json`).
+4. Pin Slashy+ from the puzzle-piece menu, then reload any open Slashy tab.
 
-1. Open Chrome and go to `chrome://extensions`
-2. Turn on **Developer mode** (toggle in the top right)
-3. Click **Load unpacked**
-4. Select this folder
-5. Reload your Slashy tab
+## Privacy
 
-## Use
-
-- Hover over any thread row in the Slashy list and click the small **✎** button that appears next to the title
-- Type a new display name and press Enter (or click Save)
-- **Restore original** in the same popover removes the rename
-- Click the extension icon in the toolbar to see, edit, or remove all your renames in one place
-
-## How it works
-
-- Renames are keyed to Slashy's `data-thread-id` (the Gmail thread ID), so they survive re-sorting, scrolling, view changes, and reloads
-- Renames are display-only: nothing is ever changed on the actual email or sent to anyone
-- Renames are saved in `chrome.storage.sync`, so they follow your Chrome profile across machines
-- When you open a renamed thread, the extension also swaps the subject heading in the thread view and marks it the same way
+Slashy+ has no server and sends nothing anywhere. Labels and settings are kept in Chrome's local extension storage on your computer.
 
 ## Notes
 
-- If Slashy ships a redesign that changes its DOM structure, the title targeting may need a small update in `content.js` (`findSubjectSpan`)
+- Slashy+ is not made by or affiliated with Slashy.

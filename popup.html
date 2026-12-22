@@ -1,122 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
+<title>Slashy+</title>
 <style>
-  body {
-    width: 360px;
-    margin: 0;
-    background: #191919;
-    color: #e5e7eb;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 13px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px 10px;
-    border-bottom: 1px solid #2e2e2e;
-  }
-  header h1 {
-    font-size: 14px;
-    margin: 0;
-    color: #fbbf24;
-  }
-  #clearAll {
-    background: none;
-    border: 1px solid #3f3f3f;
-    color: #9ca3af;
-    border-radius: 6px;
-    font-size: 11px;
-    padding: 4px 8px;
-    cursor: pointer;
-  }
-  #clearAll:hover { color: #f87171; border-color: #f87171; }
-  #list { max-height: 420px; overflow-y: auto; }
-  .item {
-    padding: 10px 14px;
-    border-bottom: 1px solid #242424;
-  }
-  .item .name {
-    color: #fbbf24;
-    font-style: italic;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .item .orig {
-    color: #9ca3af;
-    font-size: 11px;
-    margin-top: 2px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .item .actions { margin-top: 6px; display: flex; gap: 8px; }
-  .item button {
-    background: #262626;
-    border: 1px solid #3f3f3f;
-    color: #e5e7eb;
-    border-radius: 5px;
-    font-size: 11px;
-    padding: 3px 8px;
-    cursor: pointer;
-  }
-  .item button:hover { background: #303030; }
-  .item button.remove:hover { color: #f87171; border-color: #f87171; }
-  .empty { padding: 24px 14px; color: #9ca3af; text-align: center; }
-  .toolbar {
-    display: flex;
-    gap: 8px;
-    padding: 10px 14px;
-    border-top: 1px solid #242424;
-  }
-  .toolbar button {
-    background: #262626;
-    border: 1px solid #3f3f3f;
-    color: #e5e7eb;
-    border-radius: 6px;
-    font-size: 11px;
-    padding: 5px 10px;
-    cursor: pointer;
-  }
-  .toolbar button:hover { background: #303030; border-color: #fbbf24; color: #fbbf24; }
-  .hint { padding: 10px 14px; color: #6b7280; font-size: 11px; border-top: 1px solid #242424; }
-  input.edit {
-    width: 100%;
-    box-sizing: border-box;
-    background: #141414;
-    color: #f3f4f6;
-    border: 1px solid #fbbf24;
-    border-radius: 5px;
-    padding: 5px 8px;
-    font-size: 12px;
-    outline: none;
-    margin-top: 2px;
-  }
-  .section-title { padding: 10px 14px 4px; font-size: 12px; font-weight: 600; color: #cbd5e1; border-top: 1px solid #2e2e2e; }
-  .setting { padding: 8px 14px 10px; border-top: 1px solid #242424; }
-  .setting label { display: block; font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
-  .setting input { width: 100%; box-sizing: border-box; background: #141414; color: #f3f4f6; border: 1px solid #3f3f3f; border-radius: 5px; padding: 5px 8px; font-size: 12px; outline: none; }
-  .setting input:focus { border-color: #fbbf24; }
-  .setting-hint { font-size: 10px; color: #6b7280; margin-top: 4px; }
-  .small-empty { padding: 6px 14px 10px; color: #6b7280; font-size: 11px; }
+  :root { --bg: #1c1c1e; --card: #252528; --line: #2f2f33; --text: #ececee; --muted: #9a9aa2; --amber: #fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 320px; background: var(--bg); color: var(--text);
+         font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; }
+  header img { width: 26px; height: 26px; border-radius: 7px; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 650; }
+  .card { margin: 0 12px 10px; background: var(--card); border-radius: 12px; overflow: hidden; }
+  .toggle { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+  .toggle span { flex: 1; font-weight: 600; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle i { position: relative; width: 38px; height: 22px; border-radius: 11px; background: #48484e; transition: background .15s; flex-shrink: 0; }
+  .toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .toggle input:checked + i { background: #d9962c; }
+  .toggle input:checked + i::after { transform: translateX(16px); }
+  h2 { margin: 0; padding: 12px 14px 6px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .list { max-height: 230px; overflow-y: auto; padding-bottom: 6px; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 14px; }
+  .item .text { flex: 1; min-width: 0; }
+  .item .name, .item .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .name { color: var(--amber); font-weight: 600; }
+  .item .sub { color: var(--muted); font-size: 12px; }
+  .x { width: 26px; height: 26px; border: 0; border-radius: 7px; background: transparent; color: var(--muted);
+       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; opacity: .7; }
+  .item:hover .x { opacity: 1; }
+  .x:hover { background: #34343a; color: var(--text); }
+  .x svg { width: 14px; height: 14px; }
+  .empty { padding: 4px 14px 14px; color: var(--muted); font-size: 13px; }
+  details { margin: 0 12px 12px; }
+  summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 4px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: " \203A"; }
+  details[open] summary::after { content: " \2039"; }
+  .more { background: var(--card); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px; font-size: 13px; cursor: pointer; }
+  .row button:hover { border-color: #55555c; }
+  .status { min-height: 16px; padding: 0 16px 10px; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
-  <header>
-    <h1>Slashy+</h1>
-    <button id="clearAll">Clear all</button>
-  </header>
-  <div id="list"></div>
-  <div class="toolbar">
-    <button id="exportBtn">Export backup</button>
-    <button id="importBtn">Import backup</button>
-    <input type="file" id="importFile" accept=".json" style="display:none">
+  <header><img src="icons/icon48.png" alt=""><h1>Slashy+</h1></header>
+
+  <div class="card">
+    <label class="toggle"><span>Clean look</span><input id="clean" type="checkbox"><i></i></label>
+    <label class="toggle"><span>Hide email preview on hover</span><input id="hidePreview" type="checkbox"><i></i></label>
   </div>
-  <div class="hint">Hover a thread title in Slashy and click ✎ to rename it. Renames are display-only and never change the real email subject. Export a backup any time to keep your renames safe.</div>
+
+  <div class="card">
+    <h2>Renamed</h2>
+    <div id="renamed" class="list"></div>
+  </div>
+
+  <details>
+    <summary>More</summary>
+    <div class="more">
+      <div class="row">
+        <button id="export" type="button">Export</button>
+        <button id="import" type="button">Import</button>
+      </div>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+  </details>
+
+  <div id="status" class="status"></div>
   <script src="popup.js"></script>
 </body>
 </html>
